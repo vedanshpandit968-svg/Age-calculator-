@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Age Calculator</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #89f7fe, #66a6ff);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+    .container {
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 320px;
+      transition: transform 0.3s;
+    }
+    .container:hover { transform: scale(1.03); }
+    h1 { color: #0077ff; margin-bottom: 20px; }
+    input[type="number"] {
+      width: 30%;
+      padding: 10px;
+      border: 2px solid #0077ff;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      transition: 0.3s;
+      margin: 5px 2%;
+    }
+    input[type="number"]:focus {
+      border-color: #00aaff;
+      box-shadow: 0 0 5px #00aaff;
+    }
+    button {
+      margin-top: 15px;
+      background: #0077ff;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    button:hover { background: #005ec9; transform: scale(1.05); }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f3f8ff;
+      border-left: 5px solid #0077ff;
+      border-radius: 8px;
+      font-size: 18px;
+    }
+    .emoji {
+      font-size: 40px;
+      margin-top: 10px;
+      animation: bounce 1s infinite alternate;
+    }
+    @keyframes bounce {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🕒 Age Calculator</h1>
+    <p>अपनी जन्मतिथि डालें:</p>
+    <div>
+      <input type="number" id="day" placeholder="Day" min="1" max="31">
+      <input type="number" id="month" placeholder="Month" min="1" max="12">
+      <input type="number" id="year" placeholder="Year" min="1900" max="2100">
+    </div>
+    <button id="calcBtn">Calculate</button>
+    <div class="result" id="result"></div>
+    <div class="emoji" id="emoji"></div>
+  </div>
+
+  <script>
+    function calculateAge(dob) {
+      const today = new Date();
+      let years = today.getFullYear() - dob.getFullYear();
+      let months = today.getMonth() - dob.getMonth();
+      let days = today.getDate() - dob.getDate();
+
+      if (days < 0) {
+        const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+        days += prevMonth.getDate();
+        months--;
+      }
+      if (months < 0) {
+        months += 12;
+        years--;
+      }
+      return { years, months, days };
+    }
+
+    function isValidDate(d, m, y) {
+      const date = new Date(y, m - 1, d);
+      return (date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d);
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', () => {
+      const day = parseInt(document.getElementById('day').value, 10);
+      const month = parseInt(document.getElementById('month').value, 10);
+      const year = parseInt(document.getElementById('year').value, 10);
+      const resultDiv = document.getElementById('result');
+      const emojiDiv = document.getElementById('emoji');
+
+      if (!day || !month || !year) {
+        resultDiv.textContent = 'कृपया सभी फ़ील्ड भरें।';
+        emojiDiv.textContent = '⚠️';
+        return;
+      }
+
+      if (!isValidDate(day, month, year)) {
+        resultDiv.textContent = 'कृपया सही तारीख डालें।';
+        emojiDiv.textContent = '🚫';
+        return;
+      }
+
+      const dob = new Date(year, month - 1, day);
+      const today = new Date();
+
+      if (dob > today) {
+        resultDiv.textContent = 'जन्मतिथि भविष्य में नहीं हो सकती।';
+        emojiDiv.textContent = '🚫';
+        return;
+      }
+
+      const age = calculateAge(dob);
+      resultDiv.innerHTML = `<strong>आपकी उम्र:</strong> ${age.years} वर्ष, ${age.months} महीने, ${age.days} दिन`;
+
+      if (age.years < 18) emojiDiv.textContent = '🧒';
+      else if (age.years < 50) emojiDiv.textContent = '😊';
+      else emojiDiv.textContent = '👴';
+    });
+  </script>
+</body>
+</html>
